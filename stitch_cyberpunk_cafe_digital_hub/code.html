@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Neon Grid Cafe</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Sora:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#74f5ff",
+                        "outline-variant": "#3a494b",
+                        "error-container": "#93000a",
+                        "on-tertiary-container": "#605f5f",
+                        "inverse-surface": "#e5e2e1",
+                        "inverse-on-surface": "#313030",
+                        "on-secondary-container": "#fff6fc",
+                        "secondary-fixed-dim": "#ebb2ff",
+                        "secondary": "#ebb2ff",
+                        "surface-container-lowest": "#0e0e0e",
+                        "inverse-primary": "#00696f",
+                        "primary-fixed-dim": "#00dbe7",
+                        "surface-container": "#201f1f",
+                        "surface": "#131313",
+                        "tertiary-fixed": "#e5e2e1",
+                        "surface-dim": "#131313",
+                        "on-error-container": "#ffdad6",
+                        "surface-bright": "#3a3939",
+                        "on-primary": "#00363a",
+                        "background": "#131313",
+                        "on-surface-variant": "#b9cacb",
+                        "error": "#ffb4ab",
+                        "surface-container-highest": "#353534",
+                        "tertiary-fixed-dim": "#c8c6c5",
+                        "on-primary-fixed": "#002022",
+                        "secondary-container": "#b600f8",
+                        "tertiary": "#faf6f6",
+                        "surface-variant": "#353534",
+                        "on-primary-container": "#006a71",
+                        "on-secondary-fixed": "#320047",
+                        "on-background": "#e5e2e1",
+                        "primary-container": "#00f2ff",
+                        "on-primary-fixed-variant": "#004f54",
+                        "surface-container-high": "#2a2a2a",
+                        "tertiary-container": "#dddada",
+                        "on-secondary": "#520072",
+                        "surface-container-low": "#1c1b1b",
+                        "on-secondary-fixed-variant": "#74009f",
+                        "surface-tint": "#00dbe7",
+                        "on-tertiary": "#313030",
+                        "primary": "#e1fdff",
+                        "outline": "#849495",
+                        "on-error": "#690005",
+                        "on-surface": "#e5e2e1",
+                        "on-tertiary-fixed": "#1c1b1b",
+                        "on-tertiary-fixed-variant": "#474746",
+                        "secondary-fixed": "#f8d8ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "gutter": "24px",
+                        "max-width": "1440px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "64px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Sora"],
+                        "label-mono": ["JetBrains Mono"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Sora"],
+                        "headline-lg-mobile": ["Sora"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "label-mono": ["12px", { "lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(13, 13, 13, 0.4);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid rgba(116, 245, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .text-glow {
+            text-shadow: 0 0 15px rgba(116,245,255,0.4);
+        }
+        .floor-glow:hover {
+            box-shadow: 0 10px 40px -10px rgba(116,245,255,0.5);
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #74f5ff;
+            transform: scaleX(0);
+            transform-origin: bottom right;
+            transition: transform 0.3s ease-out;
+            box-shadow: 0 0 8px #74f5ff;
+        }
+        .nav-link:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+        .data-stream {
+            position: relative;
+            overflow: hidden;
+        }
+        .data-stream::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(116,245,255,0.4), transparent);
+            animation: dataStream 2s infinite linear;
+        }
+        @keyframes dataStream {
+            100% { left: 200%; }
+        }
+        
+        .animate-fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 0.8s ease-out forwards;
+        }
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        .delay-400 { animation-delay: 400ms; }
+
+        /* Holographic Menu & Order Interface Styles */
+        .scanlines {
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.15));
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 40;
+        }
+        .holo-grid {
+            background-image: linear-gradient(var(--tw-colors-outline-variant) 1px, transparent 1px),
+                              linear-gradient(90deg, var(--tw-colors-outline-variant) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.1;
+        }
+        .img-scanline {
+            background: linear-gradient(to bottom, transparent, transparent 50%, var(--tw-colors-primary-fixed) 50%, transparent 51%);
+            background-size: 100% 4px;
+            animation: scan 4s linear infinite;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+        .holo-card {
+            border: 1px solid rgba(116,245,255,0.2);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+        }
+        @keyframes pulseBorder {
+            0%, 100% { border-color: rgba(116,245,255,0.2); box-shadow: inset 0 0 0 transparent; }
+            50% { border-color: rgba(116,245,255,0.8); box-shadow: inset 0 0 15px rgba(116,245,255,0.2); }
+        }
+        .holo-card:hover {
+            animation: pulseBorder 2s infinite ease-in-out;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0); text-shadow: none; }
+            20% { transform: translate(-2px, 1px); text-shadow: 2px 0 var(--tw-colors-primary-fixed), -2px 0 var(--tw-colors-secondary-fixed); }
+            40% { transform: translate(2px, -1px); text-shadow: -2px 0 var(--tw-colors-primary-fixed), 2px 0 var(--tw-colors-secondary-fixed); }
+            60% { transform: translate(-1px, 2px); text-shadow: 2px 0 var(--tw-colors-primary-fixed), -2px 0 var(--tw-colors-secondary-fixed); }
+            80% { transform: translate(1px, -2px); text-shadow: -2px 0 var(--tw-colors-primary-fixed), 2px 0 var(--tw-colors-secondary-fixed); }
+            100% { transform: translate(0); text-shadow: none; }
+        }
+        .group:hover .glitch-hover {
+            animation: glitch 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite;
+        }
+        .glass-card {
+            background: rgba(13, 13, 13, 0.6);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(116, 245, 255, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.15) 2px, rgba(0, 0, 0, 0.15) 4px);
+            pointer-events: none;
+            z-index: 0;
+            border-radius: inherit;
+        }
+        .glass-card > * {
+            position: relative;
+            z-index: 1;
+        }
+        .glass-card:hover {
+            border-color: rgba(116, 245, 255, 0.4);
+            box-shadow: 0 4px 25px rgba(116, 245, 255, 0.1);
+        }
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; text-shadow: 0 0 8px rgba(116, 245, 255, 0.8); }
+            20%, 22%, 24%, 55% { opacity: 0.4; text-shadow: none; }
+        }
+        .animate-flicker {
+            animation: flicker 4s infinite;
+        }
+        .btn-kinetic {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-kinetic:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(116, 245, 255, 0.6), inset 0 0 8px rgba(116, 245, 255, 0.3);
+            text-shadow: 0 0 5px rgba(116, 245, 255, 0.8);
+        }
+        .btn-kinetic.secondary-theme:hover {
+            box-shadow: 0 0 15px rgba(235, 178, 255, 0.6), inset 0 0 8px rgba(235, 178, 255, 0.3);
+            text-shadow: 0 0 5px rgba(235, 178, 255, 0.8);
+        }
+    </style>
+</head>
+<body class="text-on-surface font-body-md overflow-x-hidden min-h-screen flex flex-col bg-background">
+<div class="fixed inset-0 holo-grid pointer-events-none z-0"></div>
+<div class="fixed inset-0 scanlines z-40"></div>
+<div class="fixed top-1/4 left-1/4 w-96 h-96 bg-primary-fixed/5 rounded-full blur-[120px] pointer-events-none z-0"></div>
+<div class="fixed bottom-1/4 right-1/4 w-96 h-96 bg-secondary-container/5 rounded-full blur-[120px] pointer-events-none z-0"></div>
+<canvas class="fixed inset-0 w-full h-full -z-20 pointer-events-none" id="bg-canvas"></canvas>
+<!-- TopNavBar -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 bg-surface/40 backdrop-blur-xl border-b border-primary-fixed/20 transition-all duration-300 animate-fade-up" id="navbar">
+<div class="font-display-lg text-display-lg md:text-[32px] font-black tracking-tighter text-primary-fixed drop-shadow-[0_0_10px_rgba(116,245,255,0.3)] hover:drop-shadow-[0_0_20px_rgba(116,245,255,0.6)] transition-all">
+            NEON GRID CAFE
+        </div>
+<div class="hidden md:flex items-center gap-8">
+<a class="nav-link text-primary-fixed font-bold font-label-mono text-label-mono hover:text-primary-fixed hover:drop-shadow-[0_0_12px_rgba(116,245,255,0.8)] transition-all duration-300" href="#">HOME</a>
+<a class="nav-link text-on-surface-variant font-medium font-label-mono text-label-mono hover:text-primary-fixed hover:drop-shadow-[0_0_12px_rgba(116,245,255,0.8)] transition-all duration-300" href="#menu">MENU</a>
+<a class="nav-link text-on-surface-variant font-medium font-label-mono text-label-mono hover:text-primary-fixed hover:drop-shadow-[0_0_12px_rgba(116,245,255,0.8)] transition-all duration-300" href="#order">ORDER</a>
+<a class="nav-link text-on-surface-variant font-medium font-label-mono text-label-mono hover:text-primary-fixed hover:drop-shadow-[0_0_12px_rgba(116,245,255,0.8)] transition-all duration-300" href="#">LOCATION</a>
+</div>
+<div class="hidden md:flex items-center gap-4">
+<button class="font-label-mono text-label-mono text-primary-fixed border border-secondary/50 px-4 py-2 hover:bg-secondary/10 transition-colors duration-300 floor-glow rounded">SIGN IN</button>
+<button class="font-label-mono text-label-mono bg-primary-fixed text-on-primary-fixed px-6 py-2 hover:bg-primary-fixed-dim transition-colors duration-300 floor-glow font-bold rounded shadow-[0_0_15px_rgba(116,245,255,0.4)]">BOOK TABLE</button>
+</div>
+<button class="md:hidden text-primary-fixed hover:drop-shadow-[0_0_10px_rgba(116,245,255,0.8)]">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</nav>
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+<div class="absolute inset-0 z-0 flex items-center justify-center" id="hero-3d-scene">
+<!-- Three.js scene will be injected here -->
+</div>
+<div class="absolute inset-0 bg-gradient-to-b from-transparent via-background/20 to-background z-0 pointer-events-none"></div>
+<div class="relative z-10 text-center px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto glass-panel p-8 md:p-16 rounded-xl mt-12 md:mt-0 animate-fade-up delay-100">
+<div class="inline-block px-3 py-1 mb-6 border border-primary-fixed/50 rounded-full font-label-mono text-label-mono text-primary-fixed data-stream">SYSTEM_ONLINE // V.2.0</div>
+<h1 class="font-display-lg text-display-lg text-primary-fixed mb-6 text-glow animate-fade-up delay-200">NEON GRID CAFE</h1>
+<p class="font-body-md text-on-surface-variant mb-10 max-w-2xl mx-auto text-lg animate-fade-up delay-300">Immerse yourself in the digital stream. High-fidelity brews and ambient synthscapes await in our rain-slicked sanctuary.</p>
+<button class="font-label-mono text-label-mono bg-primary-fixed text-on-primary-fixed px-8 py-4 hover:bg-primary-fixed-dim transition-all duration-300 floor-glow font-bold tracking-widest text-sm uppercase rounded shadow-[0_0_20px_rgba(116,245,255,0.3)] animate-fade-up delay-400">DISCOVER THE FUTURE</button>
+</div>
+</section>
+<!-- Holographic Menu Preview Section -->
+<section class="py-24 px-margin-mobile md:px-margin-desktop max-w-[1440px] mx-auto w-full z-10 relative bg-transparent" id="menu">
+<div class="mb-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-outline-variant/30 pb-6 relative animate-fade-up">
+<div class="absolute -bottom-px left-0 w-32 h-px bg-gradient-to-r from-primary-fixed to-transparent"></div>
+<div>
+<div class="flex items-center gap-3 mb-2">
+<span class="material-symbols-outlined text-primary-fixed" style="font-variation-settings: 'FILL' 1;">terminal</span>
+<span class="font-label-mono text-label-mono text-primary-fixed tracking-widest uppercase">SYS.MENU_ACCESS</span>
+</div>
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">
+                    Holographic Consumables
+                </h2>
+</div>
+<div class="font-label-mono text-label-mono text-on-surface-variant flex gap-4">
+<span class="px-3 py-1 rounded bg-surface-container border border-surface-container hover:border-outline-variant cursor-pointer transition-colors">STATUS: ONLINE</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter">
+<!-- Card 1: Synthetic Espresso -->
+<article class="animate-fade-up delay-100 group relative flex flex-col bg-[#0D0D0D]/40 holo-card rounded-xl overflow-hidden hover:-translate-y-2 transition-all duration-500 ease-out z-20 hover:z-30 hover:shadow-[0_20px_50px_-15px_rgba(116,245,255,0.4)]">
+<div class="absolute inset-0 bg-gradient-to-b from-primary-fixed/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+<div class="relative w-full h-64 overflow-hidden bg-surface-container-lowest">
+<div class="absolute inset-0 img-scanline z-20"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-[#0D0D0D] to-transparent z-10 h-1/2 bottom-0"></div>
+<img class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-in-out mix-blend-luminosity group-hover:mix-blend-normal" data-alt="A high-contrast macro shot of a synthetic espresso drink served in a sleek, angular matte-black ceramic cup." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYuzhDpQNwqTX3Bhac6XBpj2owaHkSM1R86jQ6LrwF9X84766twQ_mWCEA9WiFEWMqdA8sEWSqFyI8VnGf3zTON3sQzmNrZH513nTIAhkmOT_6LTlCYa-_YtSy83btp8-AbHZwwEULLNOWNQH59gjxI07xBD3NEieSbjVTRndKkrMMwq6DiHibaS5xbukt2lk6BS6jPEfu5RhQk3r8IoeSG7RSXqnekYdWm9y5Gw6sDAHNM_mBtDQoqnjaQ7hTw5SDRw_exHY5m08"/>
+<div class="absolute top-4 right-4 z-20 flex gap-2">
+<span class="font-label-mono text-label-mono bg-[#0D0D0D]/80 backdrop-blur border border-primary-fixed/40 text-primary-fixed px-2 py-1 rounded shadow-[0_0_10px_rgba(116,245,255,0.2)]">CAFF: HIGH</span>
+</div>
+</div>
+<div class="p-6 flex flex-col flex-grow relative z-20">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface group-hover:text-primary-fixed transition-colors glitch-hover">Synthetic Espresso</h3>
+<span class="font-label-mono text-label-mono text-secondary-fixed-dim bg-secondary-container/20 px-3 py-1 rounded border border-secondary/20 glitch-hover">4.50 CR</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant flex-grow mb-6">A hyper-concentrated extraction of ethically sourced organic matter, fused with synthetic neuro-enhancers. Designed for immediate cognitive up-link.</p>
+</div>
+</article>
+<!-- Card 2: Neon Matcha -->
+<article class="animate-fade-up delay-200 group relative flex flex-col bg-[#0D0D0D]/40 holo-card rounded-xl overflow-hidden hover:-translate-y-2 transition-all duration-500 ease-out z-20 hover:z-30 hover:shadow-[0_20px_50px_-15px_rgba(116,245,255,0.4)]">
+<div class="absolute inset-0 bg-gradient-to-b from-primary-fixed/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+<div class="relative w-full h-64 overflow-hidden bg-surface-container-lowest">
+<div class="absolute inset-0 img-scanline z-20"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-[#0D0D0D] to-transparent z-10 h-1/2 bottom-0"></div>
+<img class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-in-out mix-blend-luminosity group-hover:mix-blend-normal" data-alt="A glowing neon matcha latte in a clear, double-walled glass tumbler." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUt5mu2KyBUhlHiNiGQUEHYzGgULwBJXhvCVP72vAcFQtU9jG_06SJpaniOEh4uDIVYuGI0FotCwyVPXw_XJhwCWNKL3iSW0QYPGSJ0UaByrQJkAYqj-_LHvDeV4PuUy0zt4GdOmftDhr9npDhofn3lLpgvEGNdvTHOMkFJ-qRfA-IwrdSLoqcw5DRYflMY9tygs4L-B9ADVSMI9pgb60aA0_7ght53oN1kEq4eKRBbgagaEydLdTWdxST-TwLZnryMSI7stFpyLo"/>
+<div class="absolute top-4 right-4 z-20 flex gap-2">
+<span class="font-label-mono text-label-mono bg-[#0D0D0D]/80 backdrop-blur border border-primary-fixed/40 text-primary-fixed px-2 py-1 rounded shadow-[0_0_10px_rgba(116,245,255,0.2)]">ZEN: ON</span>
+</div>
+</div>
+<div class="p-6 flex flex-col flex-grow relative z-20">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface group-hover:text-primary-fixed transition-colors glitch-hover">Neon Matcha</h3>
+<span class="font-label-mono text-label-mono text-secondary-fixed-dim bg-secondary-container/20 px-3 py-1 rounded border border-secondary/20 glitch-hover">6.00 CR</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant flex-grow mb-6">Finely milled green tea leaf suspension infused with bioluminescent algae extracts. Provides sustained focus without the jitter-lag.</p>
+</div>
+</article>
+<!-- Card 3: Glitch Pastries -->
+<article class="animate-fade-up delay-300 group relative flex flex-col bg-[#0D0D0D]/40 holo-card rounded-xl overflow-hidden hover:-translate-y-2 transition-all duration-500 ease-out z-20 hover:z-30 hover:shadow-[0_20px_50px_-15px_rgba(116,245,255,0.4)]">
+<div class="absolute inset-0 bg-gradient-to-b from-primary-fixed/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+<div class="relative w-full h-64 overflow-hidden bg-surface-container-lowest">
+<div class="absolute inset-0 img-scanline z-20"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-[#0D0D0D] to-transparent z-10 h-1/2 bottom-0"></div>
+<img class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-in-out mix-blend-luminosity group-hover:mix-blend-normal" data-alt="An assortment of futuristic 'glitch' pastries displayed on a suspended magnetic tray." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAatXYAuHnCoUdZAkE04U82AiH2J5sjAouMUAFrUwZ6DH4Xj0Dvx79bCz3B24W8M9Lz65BJ6LESYmJAjWiB6_BV46WvjESvMJTFQCQ7EqoMUdmCa6AQMlNueouNTUvbPS9QNrqzsdzF3cWlMY6RhuCzUMCJrAGh-kaPDbB1mkiiBdImSyTLLzpVnKXIZq38uc6UtSE6YYaGxfpVp9xxRUJXYiy0HlXvZbRMtU7BfLlndXoLMYVA6sqdneABuoAONIxdOitP4DNOPCo"/>
+<div class="absolute top-4 right-4 z-20 flex gap-2">
+<span class="font-label-mono text-label-mono bg-[#0D0D0D]/80 backdrop-blur border border-secondary/40 text-secondary px-2 py-1 rounded shadow-[0_0_10px_rgba(235,178,255,0.2)]">SWEET_V2</span>
+</div>
+</div>
+<div class="p-6 flex flex-col flex-grow relative z-20">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-headline-lg-mobile text-headline-lg-mobile text-on-surface group-hover:text-primary-fixed transition-colors glitch-hover">Glitch Pastries</h3>
+<span class="font-label-mono text-label-mono text-secondary-fixed-dim bg-secondary-container/20 px-3 py-1 rounded border border-secondary/20 glitch-hover">8.20 CR</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant flex-grow mb-6">Architecturally constructed carbohydrates featuring algorithmic flavor profiles. Each bite reveals a distinct, non-linear taste matrix.</p>
+</div>
+</article>
+</div>
+</section>
+<!-- Immersive Order Section -->
+<section class="py-24 px-margin-mobile md:px-margin-desktop max-w-[1440px] mx-auto w-full z-10 relative bg-transparent" id="order">
+<div class="flex flex-col md:flex-row gap-gutter relative">
+<!-- Left Sidebar: Category Selection -->
+<aside class="w-full md:w-64 flex-shrink-0 flex flex-col gap-4 sticky top-28 h-fit animate-fade-up delay-100">
+<div class="glass-card rounded-lg p-6">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary-fixed mb-6 uppercase tracking-wider">Categories</h2>
+<nav class="flex flex-col gap-2">
+<button class="flex items-center gap-3 p-3 rounded bg-primary-fixed/10 text-primary-fixed border-l-2 border-primary-fixed transition-all group">
+<span class="material-symbols-outlined group-hover:drop-shadow-[0_0_8px_rgba(116,245,255,0.8)]" data-icon="local_drink">local_drink</span>
+<span class="font-label-mono text-label-mono tracking-widest uppercase font-bold">Drinks</span>
+</button>
+<button class="flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-white/5 hover:text-on-surface border-l-2 border-transparent hover:border-white/20 transition-all group">
+<span class="material-symbols-outlined" data-icon="restaurant">restaurant</span>
+<span class="font-label-mono text-label-mono tracking-widest uppercase">Food</span>
+</button>
+<button class="flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-white/5 hover:text-on-surface border-l-2 border-transparent hover:border-white/20 transition-all group">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+<span class="font-label-mono text-label-mono tracking-widest uppercase">Enhancements</span>
+</button>
+<button class="flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-white/5 hover:text-on-surface border-l-2 border-transparent hover:border-white/20 transition-all group mt-4">
+<span class="material-symbols-outlined" data-icon="star">star</span>
+<span class="font-label-mono text-label-mono tracking-widest uppercase text-secondary">Specials</span>
+</button>
+</nav>
+</div>
+<!-- Status Widget -->
+<div class="glass-card rounded-lg p-4 mt-auto">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-mono text-label-mono text-on-surface-variant">SYSTEM STATUS</span>
+<span class="font-label-mono text-label-mono text-primary-fixed animate-flicker font-bold">ONLINE</span>
+</div>
+<div class="data-stream w-full h-px bg-primary-fixed/50"></div>
+<div class="mt-2 text-[10px] text-on-tertiary-container font-mono opacity-50">
+                    LATENCY: 12ms | NODE: CX-88
+                </div>
+</div>
+</aside>
+<!-- Right Content: Item Grid -->
+<div class="flex-grow flex flex-col gap-6 relative">
+<!-- Filters & Search Header -->
+<div class="flex flex-col sm:flex-row justify-between items-center gap-4 glass-card p-4 rounded-lg animate-fade-up delay-200">
+<h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-white m-0">Drinks Selection</h2>
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm" data-icon="search">search</span>
+<input class="w-full bg-surface-container/50 border-b-2 border-outline-variant focus:border-primary-fixed text-on-surface pl-10 pr-4 py-2 font-label-mono text-label-mono focus:outline-none focus:ring-0 transition-colors bg-transparent placeholder-on-surface-variant/50" placeholder="QUERY DATABASE..." type="text"/>
+</div>
+</div>
+<!-- Items Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Item Card 1 -->
+<article class="glass-card rounded-xl overflow-hidden group flex flex-col h-full border border-outline-variant/30 hover:border-secondary/50 relative animate-fade-up delay-300">
+<div class="absolute top-2 right-2 bg-secondary/20 text-secondary border border-secondary px-2 py-1 rounded text-[10px] font-mono z-20 font-bold backdrop-blur-sm">
+                        POPULAR
+                    </div>
+<div class="h-40 w-full relative overflow-hidden bg-surface-container-lowest">
+<div class="scanline"></div>
+<img class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500 group-hover:scale-105 transform" data-alt="A glowing, neon-blue cocktail served in a sleek, angular cyberpunk glass." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaVLIcA4PgWPImUFraFewiqQdpEeGPgh0uDxUuo2JD9Fb1MUY4Brhys1DLZhP9iAl3A0bBrJZKKdPl3JeUZAmNqkgFLezL57kfqwgqXJIOEl88kd9s5KDv-xE8Gh98UE2XbZ8xmCqkkTqz7ApRLKSrhQiHwlKOAsDwJ5C2dp3GB091LAy8bQ0dHDVjqw0622A1VyVpyjIxDnaSxjBBQKXcvCVrEePhT3qDcdQ-r3JzzQJJd408XZNhlqYhg6LHhB3cQXHfXjmJmOs"/>
+<div class="absolute inset-0 bg-gradient-to-t from-[#131313] to-transparent z-10"></div>
+</div>
+<div class="p-5 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-body-md font-bold text-white group-hover:text-primary-fixed transition-colors">Quantum Nectar</h3>
+<span class="font-label-mono text-label-mono text-secondary">Ƀ 12.50</span>
+</div>
+<p class="text-sm text-on-surface-variant mb-4 flex-grow line-clamp-2 text-opacity-80">
+                            Electrified citrus infusion with bioluminescent botanical extracts and a pure oxygen finish.
+                        </p>
+<div class="flex items-center justify-between mt-auto pt-4 border-t border-outline-variant/30">
+<div class="flex items-center gap-1 text-xs text-on-surface-variant/60 font-mono">
+<span class="material-symbols-outlined text-[14px]" data-icon="local_bar">local_bar</span>
+                                ALC: 0%
+                            </div>
+<button class="bg-secondary/10 hover:bg-secondary/20 text-secondary border border-secondary/50 hover:border-secondary px-3 py-1.5 rounded font-label-mono text-[10px] uppercase tracking-widest transition-all flex items-center gap-1 btn-kinetic secondary-theme" onclick="toggleCart()">
+<span class="material-symbols-outlined text-[14px]" data-icon="add">add</span>
+                                ADD
+                            </button>
+</div>
+</div>
+</article>
+<!-- Item Card 2 -->
+<article class="glass-card rounded-xl overflow-hidden group flex flex-col h-full border border-outline-variant/30 hover:border-primary-fixed/50 relative animate-fade-up delay-400">
+<div class="h-40 w-full relative overflow-hidden bg-surface-container-lowest">
+<div class="scanline"></div>
+<img class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500 group-hover:scale-105 transform" data-alt="A steaming cup of intense, pitch-black coffee in a matte hexagonal mug." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9cA_iA00-uVpvzzLPIOm1drP77eX3VtHYYax-ECfrxpwLLEBg14Dq0YEMq1zXgnpgLzijVow2a3TcTGQ3ABjjC8HlRTW-_EuyoEWqjrbP44vG4UPn-LRzjwMjlKwo1iHo9nBIYL06IWO59K6s-8YVAGPTWoPov9Fb4TFJOjozhtALYQbTSVkwIl0FiiEWhCD9Zb03TY-m4p_O6SqIkUBWatZU3Jn1jNfHWx8w33YrtzxPBSbzjgCm0CTUPKijGSLrD13Nu2f0Qpo"/>
+<div class="absolute inset-0 bg-gradient-to-t from-[#131313] to-transparent z-10"></div>
+</div>
+<div class="p-5 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-body-md font-bold text-white group-hover:text-primary-fixed transition-colors">Neural Overdrive Espresso</h3>
+<span class="font-label-mono text-label-mono text-primary-fixed">Ƀ 8.00</span>
+</div>
+<p class="text-sm text-on-surface-variant mb-4 flex-grow line-clamp-2 text-opacity-80">
+                            Triple-shot void-bean extraction. Guaranteed to elevate synaptic response times.
+                        </p>
+<div class="flex items-center justify-between mt-auto pt-4 border-t border-outline-variant/30">
+<div class="flex items-center gap-1 text-xs text-on-surface-variant/60 font-mono">
+<span class="material-symbols-outlined text-[14px]" data-icon="coffee">coffee</span>
+                                CAF: HIGH
+                            </div>
+<button class="bg-primary-fixed/10 hover:bg-primary-fixed/20 text-primary-fixed border border-primary-fixed/50 hover:border-primary-fixed px-3 py-1.5 rounded font-label-mono text-[10px] uppercase tracking-widest transition-all flex items-center gap-1 btn-kinetic" onclick="toggleCart()">
+<span class="material-symbols-outlined text-[14px]" data-icon="add">add</span>
+                                ADD
+                            </button>
+</div>
+</div>
+</article>
+<!-- Item Card 3 -->
+<article class="glass-card rounded-xl overflow-hidden group flex flex-col h-full border border-outline-variant/30 hover:border-secondary/50 relative opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-300 animate-fade-up delay-500">
+<div class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none group-hover:opacity-0 transition-opacity">
+<span class="bg-black/80 text-error px-3 py-1 font-label-mono text-xs border border-error uppercase tracking-widest shadow-[0_0_15px_rgba(255,180,171,0.3)]">OUT OF STOCK</span>
+</div>
+<div class="h-40 w-full relative overflow-hidden bg-surface-container-lowest">
+<div class="scanline"></div>
+<div class="w-full h-full bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-outline-variant" data-icon="local_cafe">local_cafe</span>
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-[#131313] to-transparent z-10"></div>
+</div>
+<div class="p-5 flex flex-col flex-grow">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-body-md font-bold text-white transition-colors line-through decoration-error">Synapse Cooler</h3>
+<span class="font-label-mono text-label-mono text-on-surface-variant">Ƀ 10.00</span>
+</div>
+<p class="text-sm text-on-surface-variant mb-4 flex-grow line-clamp-2 text-opacity-80">
+                            A refreshing blend of synthetic mint and sub-zero distilled water. 
+                        </p>
+<div class="flex items-center justify-between mt-auto pt-4 border-t border-outline-variant/30">
+<button class="w-full bg-surface-container text-on-surface-variant border border-outline-variant px-3 py-1.5 rounded font-label-mono text-[10px] uppercase tracking-widest cursor-not-allowed" disabled="">
+                                UNAVAILABLE
+                            </button>
+</div>
+</div>
+</article>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="w-full flex flex-col md:flex-row justify-between items-center py-8 px-margin-mobile md:px-margin-desktop gap-unit glass-panel border-t border-primary-fixed/20 z-10 relative mt-auto animate-fade-up">
+<div class="font-label-mono text-label-mono text-primary-fixed text-glow">
+            NEON GRID CAFE
+        </div>
+<div class="flex gap-6 my-4 md:my-0">
+<a class="nav-link font-label-mono text-label-mono text-on-tertiary-fixed-variant hover:text-primary-fixed transition-colors hover:tracking-widest duration-500" href="#">TERMS</a>
+<a class="nav-link font-label-mono text-label-mono text-on-tertiary-fixed-variant hover:text-primary-fixed transition-colors hover:tracking-widest duration-500" href="#">PRIVACY</a>
+<a class="nav-link font-label-mono text-label-mono text-on-tertiary-fixed-variant hover:text-primary-fixed transition-colors hover:tracking-widest duration-500" href="#">DATA_STREAM</a>
+<a class="nav-link font-label-mono text-label-mono text-on-tertiary-fixed-variant hover:text-primary-fixed transition-colors hover:tracking-widest duration-500" href="#">SUPPORT</a>
+</div>
+<div class="font-label-mono text-label-mono text-secondary opacity-70">
+            © 2124 CYBERPUNK CAFE // ALL RIGHTS RESERVED
+        </div>
+</footer>
+<script>
+        // Simple scroll effect for navbar
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-surface/70');
+                nav.classList.remove('bg-surface/40');
+            } else {
+                nav.classList.add('bg-surface/40');
+                nav.classList.remove('bg-surface/70');
+            }
+        });
+
+        // Initialize WebGL Background Shader
+        const bgCanvas = document.getElementById('bg-canvas');
+        if (bgCanvas && typeof THREE !== 'undefined') {
+            const bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, alpha: true, antialias: true });
+            bgRenderer.setPixelRatio(window.devicePixelRatio);
+            
+            const resizeBg = () => {
+                bgRenderer.setSize(window.innerWidth, window.innerHeight);
+                if(bgUniforms) bgUniforms.u_resolution.value.set(window.innerWidth, window.innerHeight);
+            };
+            
+            const bgScene = new THREE.Scene();
+            const bgCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+            
+            const bgUniforms = {
+                u_time: { value: 0.0 },
+                u_resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+                u_mouse: { value: new THREE.Vector2(window.innerWidth/2, window.innerHeight/2) }
+            };
+            
+            const bgMaterial = new THREE.ShaderMaterial({
+                uniforms: bgUniforms,
+                vertexShader: `
+                    varying vec2 v_texCoord;
+                    void main() {
+                        v_texCoord = uv;
+                        gl_Position = vec4(position, 1.0);
+                    }
+                `,
+                fragmentShader: `precision highp float;
+varying vec2 v_texCoord;
+uniform float u_time;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+
+float noise(vec2 p) {
+    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec2 mouse = u_mouse / u_resolution;
+    
+    // Deep charcoal base
+    vec3 color = vec3(0.04, 0.04, 0.05);
+    
+    // Moving organic "digital smoke" or energy flows
+    float flow = sin(uv.x * 3.0 + u_time * 0.5) * cos(uv.y * 2.0 - u_time * 0.3);
+    float flow2 = sin(uv.y * 4.0 - u_time * 0.4) * cos(uv.x * 3.0 + u_time * 0.6);
+    
+    // Electric blue and neon purple pulses
+    vec3 blue = vec3(0.0, 0.5, 1.0) * (0.5 + 0.5 * sin(u_time * 0.8 + flow * 5.0));
+    vec3 purple = vec3(0.6, 0.0, 1.0) * (0.5 + 0.5 * cos(u_time * 0.7 + flow2 * 4.0));
+    
+    // Interactive mouse glow
+    float dist = length(uv - mouse);
+    float glow = smoothstep(0.3, 0.0, dist) * 0.15;
+    vec3 mouseGlow = vec3(0.0, 0.95, 1.0) * glow;
+    
+    color += (blue * 0.1) + (purple * 0.1);
+    color += mouseGlow;
+    
+    // Add subtle grid scanlines
+    float scanline = sin(uv.y * 800.0) * 0.02;
+    color -= scanline;
+
+    gl_FragColor = vec4(color, 1.0);
+}`
+            });
+            
+            const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMaterial);
+            bgScene.add(bgMesh);
+            
+            window.addEventListener('resize', resizeBg);
+            resizeBg();
+            
+            window.addEventListener('mousemove', (e) => {
+                bgUniforms.u_mouse.value.set(e.clientX, window.innerHeight - e.clientY);
+            });
+            
+            const animateBg = (time) => {
+                bgUniforms.u_time.value = time * 0.001;
+                bgRenderer.render(bgScene, bgCamera);
+                requestAnimationFrame(animateBg);
+            };
+            requestAnimationFrame(animateBg);
+        }
+
+        // Initialize Hero 3D Scene
+        const container = document.getElementById('hero-3d-scene');
+        if (container && typeof THREE !== 'undefined') {
+            const width = container.clientWidth || window.innerWidth;
+            const height = container.clientHeight || window.innerHeight;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Create a futuristic "Holographic Core" - a geometric wireframe diamond/crystal
+            const geometry = new THREE.OctahedronGeometry(1.5, 0);
+            const wireframeGeometry = new THREE.WireframeGeometry(geometry);
+
+            const material = new THREE.LineBasicMaterial({ 
+                color: 0x00f2ff, 
+                transparent: true, 
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+
+            const core = new THREE.LineSegments(wireframeGeometry, material);
+            scene.add(core);
+
+            // Inner solid core with glow
+            const innerGeo = new THREE.IcosahedronGeometry(0.8, 1);
+            const innerMat = new THREE.MeshPhongMaterial({
+                color: 0x00f2ff,
+                emissive: 0x00f2ff,
+                emissiveIntensity: 0.5,
+                transparent: true,
+                opacity: 0.2,
+                shininess: 100
+            });
+            const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+            scene.add(innerMesh);
+
+            const light = new THREE.PointLight(0x00f2ff, 2, 10);
+            light.position.set(2, 2, 2);
+            scene.add(light);
+
+            const ambientLight = new THREE.AmbientLight(0x404040);
+            scene.add(ambientLight);
+
+            camera.position.z = 5;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                const time = Date.now() * 0.001;
+                
+                core.rotation.y += 0.005;
+                core.rotation.z += 0.002;
+                
+                innerMesh.rotation.y -= 0.003;
+                innerMesh.scale.setScalar(1 + Math.sin(time * 2) * 0.05);
+                
+                // Gentle floating motion
+                core.position.y = Math.sin(time) * 0.1;
+                innerMesh.position.y = core.position.y;
+                
+                renderer.render(scene, camera);
+            }
+
+            window.addEventListener('resize', () => {
+                const w = container.clientWidth || window.innerWidth;
+                const h = container.clientHeight || window.innerHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+
+            animate();
+        }
+    </script>
+</body></html>

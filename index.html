@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON RIFT // Cyberpunk Cafe & Neural Uplink</title>
+  <meta name="description" content="Welcome to Neon Rift, a cyber-sanctuary for netrunners. High-grade synthetic brews, quantum uplink ports, and local sub-net terminals.">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  
+  <!-- Material Symbols Outlined Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  
+  <!-- Google Fonts for futuristic & clean typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@400;600;700;800&family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  
+  <!-- Three.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Tailwind Configuration matching the Stitch prototype -->
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed": "#00d4ff",
+            "outline-variant": "#3a494b",
+            "error-container": "#93000a",
+            "on-tertiary-container": "#605f5f",
+            "inverse-surface": "#e5e2e1",
+            "inverse-on-surface": "#313030",
+            "on-secondary-container": "#fff6fc",
+            "secondary-fixed-dim": "#ebb2ff",
+            "secondary": "#2e003e",
+            "surface-container-lowest": "#0f0f0f",
+            "inverse-primary": "#00696f",
+            "primary-fixed-dim": "#00bcd4",
+            "surface-container": "#222222",
+            "surface": "#1a1a1a",
+            "tertiary-fixed": "#e5e2e1",
+            "surface-dim": "#151515",
+            "on-error-container": "#ffdad6",
+            "surface-bright": "#3a3939",
+            "on-primary": "#00363a",
+            "background": "#1a1a1a",
+            "on-surface-variant": "#b9cacb",
+            "error": "#ffb4ab",
+            "surface-container-highest": "#333333",
+            "tertiary-fixed-dim": "#c8c6c5",
+            "on-primary-fixed": "#002022",
+            "secondary-container": "#b600f8",
+            "tertiary": "#faf6f6",
+            "surface-variant": "#353534",
+            "on-primary-container": "#006a71",
+            "on-secondary-fixed": "#320047",
+            "on-background": "#e5e2e1",
+            "primary-container": "#00f2ff",
+            "on-primary-fixed-variant": "#004f54",
+            "surface-container-high": "#282828",
+            "tertiary-container": "#dddada",
+            "on-secondary": "#520072",
+            "surface-container-low": "#1d1d1d",
+            "on-secondary-fixed-variant": "#74009f",
+            "surface-tint": "#00bcd4",
+            "on-tertiary": "#313030",
+            "primary": "#e1fdff",
+            "outline": "#849495",
+            "on-error": "#690005",
+            "on-surface": "#e5e2e1",
+            "on-tertiary-fixed": "#1c1b1b",
+            "on-tertiary-fixed-variant": "#474746",
+            "secondary-fixed": "#f8d8ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "unit": "4px",
+            "gutter": "24px",
+            "max-width": "1440px",
+            "margin-mobile": "16px",
+            "margin-desktop": "64px"
+          },
+          "fontFamily": {
+            "display-lg": ["Sora"],
+            "label-mono": ["JetBrains Mono"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Sora"],
+            "headline-lg-mobile": ["Sora"]
+          },
+          "fontSize": {
+            "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+            "label-mono": ["12px", { "lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "500" }],
+            "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "700" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom Styles (Loaded after Tailwind to override/extend defaults) -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="text-on-surface font-body-md bg-background">
+
+  <!-- WebGL Background Shader Canvas (Runs on the whole page) -->
+  <canvas class="fixed inset-0 w-full h-full -z-20 pointer-events-none" id="bg-canvas"></canvas>
+
+  <!-- Ambient blur spots from Stitch prototype -->
+  <div class="fixed top-1/4 left-1/4 w-96 h-96 bg-primary-fixed/5 rounded-full blur-[120px] pointer-events-none z-0"></div>
+  <div class="fixed bottom-1/4 right-1/4 w-96 h-96 bg-secondary-container/5 rounded-full blur-[120px] pointer-events-none z-0"></div>
+
+  <!-- Cyberpunk Scanline overlay for CRT look -->
+  <div class="crt-scanlines pointer-events-none"></div>
+
+  <!-- Ambient Audio Element -->
+  <audio id="ambient-audio" loop src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav"></audio>
+
+  <!-- Cybernetic Preloader Overlay -->
+  <div id="preloader" class="preloader-overlay">
+    <div class="preloader-content">
+      <div class="glitch-logo" data-text="NEON RIFT">NEON RIFT</div>
+      <div class="preloader-subtitle">COGNITIVE CAFE PROTOCOL v1.0.3</div>
+      
+      <div class="hud-box">
+        <div class="hud-line">SYSTEM STATUS: <span class="cyan-text text-blink">BOOTING...</span></div>
+        <div class="hud-line">DECK CACHE: <span id="preloader-percent">0%</span></div>
+        <div class="hud-line">UPLINK SPEED: <span class="magenta-text">984 Gbps</span></div>
+      </div>
+
+      <div class="loader-bar-container">
+        <div id="loader-bar-fill" class="loader-bar-fill"></div>
+      </div>
+      
+      <div id="loader-status" class="loader-status-text">INITIALIZING QUANTUM MEMORY LAYERS...</div>
+      
+      <!-- Interactive Launch Button (shown after load) -->
+      <button id="enter-btn" class="enter-btn hidden-btn">
+        <span class="btn-glow"></span>
+        <span class="btn-text">CONNECT CONSCIOUSNESS</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero Scroll Animation Container (Sticky canvas locked animation) -->
+  <div id="hero-container" class="scroll-hero-container z-10 relative">
+    <div id="canvas-sticky-container" class="sticky-viewport">
+      
+      <!-- Canvas for image sequence drawing -->
+      <canvas id="canvas-animation"></canvas>
+      
+      <!-- Ambient overlay gradients -->
+      <div class="canvas-color-overlay"></div>
+
+      <!-- HUD Borders -->
+      <div class="hud-frame-border">
+        <div class="hud-corner top-left"></div>
+        <div class="hud-corner top-right"></div>
+        <div class="hud-corner bottom-left"></div>
+        <div class="hud-corner bottom-right"></div>
+        <div class="hud-indicator current-sector">SEC-09 // HERO_ZONE</div>
+        <div class="hud-indicator frame-counter">FRAME: 000/300</div>
+      </div>
+
+      <!-- Floating Text Overlays -->
+      <div class="text-overlays-container">
+        <div id="overlay-1" class="scroll-text-overlay active">
+          <div class="overlay-badge">SECTOR_01 // ACCESSING SYSTEM</div>
+          <h1 class="glow-text-cyan">THE NEON RIFT</h1>
+          <p>A sanctuary for digital drifters, netrunners, and neural hackers. Step inside to recharge your cybernetic core and sync your consciousness.</p>
+          <div class="scroll-nudge">SCROLL DOWN TO INFILTRATE <span class="arrow-down">↓</span></div>
+        </div>
+
+        <div id="overlay-2" class="scroll-text-overlay">
+          <div class="overlay-badge">SECTOR_02 // COGNITIVE FUELS</div>
+          <h2 class="glow-text-magenta">SYNTHETIC BREWS</h2>
+          <p>Overclock your central processing unit. Our synthetic coffee beans are vacuum-roasted and infused with cognitive enhancers, ensuring maximum operational throughput.</p>
+        </div>
+
+        <div id="overlay-3" class="scroll-text-overlay">
+          <div class="overlay-badge">SECTOR_03 // DIRECT NEURAL LINK</div>
+          <h2 class="glow-text-cyan">GIGABIT PORT NODES</h2>
+          <p>Every booth is equipped with liquid-cooled, high-bandwidth jacks. Connect directly to the local grid while enjoying premium liquid state stimulants.</p>
+        </div>
+
+        <div id="overlay-4" class="scroll-text-overlay">
+          <div class="overlay-badge">SECTOR_04 // TRANSITION ZONE</div>
+          <h2 class="glow-text-yellow">SYSTEM LOAD COMPLETE</h2>
+          <p>You have entered the cafe grid. The terminal nodes, local directory, and deck booking services are now fully decrypted below.</p>
+          <div class="scroll-nudge text-blink">PROCEEDING TO GRID CONTENT <span class="arrow-down">↓</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Interactive Cyberpunk Cafe Main Content Section -->
+  <main id="main-content" class="content-section z-10 relative bg-transparent">
+    
+    <!-- Unified sticky navigation matching the prototype styling -->
+    <nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 md:px-16 py-4 bg-surface/40 backdrop-blur-xl border-b border-primary-fixed/20 transition-all duration-300 hidden" id="navbar">
+      <div class="font-display-lg text-lg md:text-[22px] font-black tracking-tighter text-primary-fixed drop-shadow-[0_0_10px_rgba(116,245,255,0.3)] hover:drop-shadow-[0_0_20px_rgba(116,245,255,0.6)] transition-all">
+        NEON RIFT CAFE
+      </div>
+      <div class="hidden md:flex items-center gap-8">
+        <a class="nav-link text-primary-fixed font-bold font-label-mono text-xs hover:text-primary-fixed hover:drop-shadow-[0_0_12px_rgba(116,245,255,0.8)] transition-all duration-300" href="#hero-container">HOME</a>
+        <a class="nav-link text-on-surface-variant font-medium font-label-mono text-xs hover:text-primary-fixed hover:drop-shadow-[0_0_12px_rgba(116,245,255,0.8)] transition-all duration-300" href="#menu">MENU</a>
+        <a class="nav-link text-on-surface-variant font-medium font-label-mono text-xs hover:text-primary-fixed hover:drop-shadow-[0_0_12px_rgba(116,245,255,0.8)] transition-all duration-300" href="#order">ORDER</a>
+        <a class="nav-link text-on-surface-variant font-medium font-label-mono text-xs hover:text-primary-fixed hover:drop-shadow-[0_0_12px_rgba(116,245,255,0.8)] transition-all duration-300" href="#terminal-section">TERMINAL</a>
+        <a class="nav-link text-on-surface-variant font-medium font-label-mono text-xs hover:text-primary-fixed hover:drop-shadow-[0_0_12px_rgba(116,245,255,0.8)] transition-all duration-300" href="#reserve-section">RESERVE</a>
+      </div>
+      <div class="hidden md:flex items-center gap-4">
+        <a href="#terminal-section" class="font-label-mono text-xs text-primary-fixed border border-secondary/50 px-4 py-2 hover:bg-secondary/10 transition-colors duration-300 floor-glow rounded">HACK TERM</a>
+        <a href="#order" class="font-label-mono text-xs font-bold rounded order-online-btn px-6 py-2">ORDER ONLINE</a>
+      </div>
+      <button class="md:hidden text-primary-fixed hover:drop-shadow-[0_0_10px_rgba(116,245,255,0.8)]">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+    </nav>
+
+    <!-- Holographic Menu Preview Section (Imported from Stitch) -->
+    <section class="py-24 px-margin-mobile md:px-margin-desktop max-w-[1440px] mx-auto w-full relative bg-transparent" id="menu">
+      <div class="mb-12 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-outline-variant/30 pb-6 relative">
+        <div class="absolute -bottom-px left-0 w-32 h-px bg-gradient-to-r from-primary-fixed to-transparent"></div>
+        <div>
+          <div class="flex items-center gap-3 mb-2">
+            <span class="material-symbols-outlined text-primary-fixed" style="font-variation-settings: 'FILL' 1;">terminal</span>
+            <span class="font-label-mono text-xs text-primary-fixed tracking-widest uppercase">SYS.MENU_ACCESS</span>
+          </div>
+          <h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface">
+            Holographic Consumables
+          </h2>
+        </div>
+        <div class="font-label-mono text-xs text-on-surface-variant flex gap-4">
+          <span class="px-3 py-1 rounded bg-surface-container border border-surface-container hover:border-outline-variant cursor-pointer transition-colors">STATUS: ONLINE</span>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter">
+        <!-- Card 1: Synthetic Espresso -->
+        <article class="group relative flex flex-col bg-[#0D0D0D]/40 holo-card rounded-xl overflow-hidden hover:-translate-y-2 transition-all duration-500 ease-out z-20 hover:z-30 hover:shadow-[0_20px_50px_-15px_rgba(116,245,255,0.4)]">
+          <div class="absolute inset-0 bg-gradient-to-b from-primary-fixed/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+          <div class="relative w-full h-64 overflow-hidden bg-surface-container-lowest">
+            <div class="absolute inset-0 img-scanline z-20"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0D0D0D] to-transparent z-10 h-1/2 bottom-0"></div>
+            <img class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-in-out mix-blend-luminosity group-hover:mix-blend-normal" alt="A high-contrast macro shot of a synthetic espresso drink served in a sleek, angular matte-black ceramic cup." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYuzhDpQNwqTX3Bhac6XBpj2owaHkSM1R86jQ6LrwF9X84766twQ_mWCEA9WiFEWMqdA8sEWSqFyI8VnGf3zTON3sQzmNrZH513nTIAhkmOT_6LTlCYa-_YtSy83btp8-AbHZwwEULLNOWNQH59gjxI07xBD3NEieSbjVTRndKkrMMwq6DiHibaS5xbukt2lk6BS6jPEfu5RhQk3r8IoeSG7RSXqnekYdWm9y5Gw6sDAHNM_mBtDQoqnjaQ7hTw5SDRw_exHY5m08"/>
+            <div class="absolute top-4 right-4 z-20 flex gap-2">
+              <span class="font-label-mono text-xs bg-[#0D0D0D]/80 backdrop-blur border border-primary-fixed/40 text-primary-fixed px-2 py-1 rounded shadow-[0_0_10px_rgba(116,245,255,0.2)]">CAFF: HIGH</span>
+            </div>
+          </div>
+          <div class="p-6 flex flex-col flex-grow relative z-20">
+            <div class="flex justify-between items-start mb-4 gap-4">
+              <h3 class="font-headline-lg-mobile text-xl text-on-surface group-hover:text-primary-fixed transition-colors glitch-hover">Synthetic Espresso</h3>
+              <span class="font-label-mono text-xs text-secondary-fixed-dim bg-secondary-container/20 px-3 py-1 rounded border border-secondary/20 shrink-0 glitch-hover">4.50 CR</span>
+            </div>
+            <p class="font-body-md text-sm text-on-surface-variant flex-grow mb-6">A hyper-concentrated extraction of ethically sourced organic matter, fused with synthetic neuro-enhancers. Designed for immediate cognitive up-link.</p>
+          </div>
+        </article>
+        
+        <!-- Card 2: Neon Matcha -->
+        <article class="group relative flex flex-col bg-[#0D0D0D]/40 holo-card rounded-xl overflow-hidden hover:-translate-y-2 transition-all duration-500 ease-out z-20 hover:z-30 hover:shadow-[0_20px_50px_-15px_rgba(116,245,255,0.4)]">
+          <div class="absolute inset-0 bg-gradient-to-b from-primary-fixed/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+          <div class="relative w-full h-64 overflow-hidden bg-surface-container-lowest">
+            <div class="absolute inset-0 img-scanline z-20"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0D0D0D] to-transparent z-10 h-1/2 bottom-0"></div>
+            <img class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-in-out mix-blend-luminosity group-hover:mix-blend-normal" alt="A glowing neon matcha latte in a clear, double-walled glass tumbler." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUt5mu2KyBUhlHiNiGQUEHYzGgULwBJXhvCVP72vAcFQtU9jG_06SJpaniOEh4uDIVYuGI0FotCwyVPXw_XJhwCWNKL3iSW0QYPGSJ0UaByrQJkAYqj-_LHvDeV4PuUy0zt4GdOmftDhr9npDhofn3lLpgvEGNdvTHOMkFJ-qRfA-IwrdSLoqcw5DRYflMY9tygs4L-B9ADVSMI9pgb60aA0_7ght53oN1kEq4eKRBbgagaEydLdTWdxST-TwLZnryMSI7stFpyLo"/>
+            <div class="absolute top-4 right-4 z-20 flex gap-2">
+              <span class="font-label-mono text-xs bg-[#0D0D0D]/80 backdrop-blur border border-primary-fixed/40 text-primary-fixed px-2 py-1 rounded shadow-[0_0_10px_rgba(116,245,255,0.2)]">ZEN: ON</span>
+            </div>
+          </div>
+          <div class="p-6 flex flex-col flex-grow relative z-20">
+            <div class="flex justify-between items-start mb-4 gap-4">
+              <h3 class="font-headline-lg-mobile text-xl text-on-surface group-hover:text-primary-fixed transition-colors glitch-hover">Neon Matcha</h3>
+              <span class="font-label-mono text-xs text-secondary-fixed-dim bg-secondary-container/20 px-3 py-1 rounded border border-secondary/20 shrink-0 glitch-hover">6.00 CR</span>
+            </div>
+            <p class="font-body-md text-sm text-on-surface-variant flex-grow mb-6">Finely milled green tea leaf suspension infused with bioluminescent algae extracts. Provides sustained focus without the jitter-lag.</p>
+          </div>
+        </article>
+        
+        <!-- Card 3: Glitch Pastries -->
+        <article class="group relative flex flex-col bg-[#0D0D0D]/40 holo-card rounded-xl overflow-hidden hover:-translate-y-2 transition-all duration-500 ease-out z-20 hover:z-30 hover:shadow-[0_20px_50px_-15px_rgba(116,245,255,0.4)]">
+          <div class="absolute inset-0 bg-gradient-to-b from-primary-fixed/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+          <div class="relative w-full h-64 overflow-hidden bg-surface-container-lowest">
+            <div class="absolute inset-0 img-scanline z-20"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0D0D0D] to-transparent z-10 h-1/2 bottom-0"></div>
+            <img class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-in-out mix-blend-luminosity group-hover:mix-blend-normal" alt="An assortment of futuristic 'glitch' pastries displayed on a suspended magnetic tray." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAatXYAuHnCoUdZAkE04U82AiH2J5sjAouMUAFrUwZ6DH4Xj0Dvx79bCz3B24W8M9Lz65BJ6LESYmJAjWiB6_BV46WvjESvMJTFQCQ7EqoMUdmCa6AQMlNueouNTUvbPS9QNrqzsdzF3cWlMY6RhuCzUMCJrAGh-kaPDbB1mkiiBdImSyTLLzpVnKXIZq38uc6UtSE6YYaGxfpVp9xxRUJXYiy0HlXvZbRMtU7BfLlndXoLMYVA6sqdneABuoAONIxdOitP4DNOPCo"/>
+            <div class="absolute top-4 right-4 z-20 flex gap-2">
+              <span class="font-label-mono text-xs bg-[#0D0D0D]/80 backdrop-blur border border-secondary/40 text-secondary px-2 py-1 rounded shadow-[0_0_10px_rgba(235,178,255,0.2)]">SWEET_V2</span>
+            </div>
+          </div>
+          <div class="p-6 flex flex-col flex-grow relative z-20">
+            <div class="flex justify-between items-start mb-4 gap-4">
+              <h3 class="font-headline-lg-mobile text-xl text-on-surface group-hover:text-primary-fixed transition-colors glitch-hover">Glitch Pastries</h3>
+              <span class="font-label-mono text-xs text-secondary-fixed-dim bg-secondary-container/20 px-3 py-1 rounded border border-secondary/20 shrink-0 glitch-hover">8.20 CR</span>
+            </div>
+            <p class="font-body-md text-sm text-on-surface-variant flex-grow mb-6">Architecturally constructed carbohydrates featuring algorithmic flavor profiles. Each bite reveals a distinct, non-linear taste matrix.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Immersive Order Section (Imported from Stitch) -->
+    <section class="py-24 px-margin-mobile md:px-margin-desktop max-w-[1440px] mx-auto w-full relative bg-transparent" id="order">
+      <div class="flex flex-col md:flex-row gap-gutter relative">
+        
+        <!-- Left Sidebar: Category Selection -->
+        <aside class="w-full md:w-64 flex-shrink-0 flex flex-col gap-4 md:sticky md:top-28 h-fit">
+          <div class="glass-card rounded-lg p-6">
+            <h2 class="font-headline-lg-mobile md:font-headline-lg text-xl md:text-2xl text-primary-fixed mb-6 uppercase tracking-wider">Categories</h2>
+            <nav class="flex flex-col gap-2">
+              <button class="flex items-center gap-3 p-3 rounded bg-primary-fixed/10 text-primary-fixed border-l-2 border-primary-fixed transition-all group w-full text-left">
+                <span class="material-symbols-outlined group-hover:drop-shadow-[0_0_8px_rgba(116,245,255,0.8)]">local_drink</span>
+                <span class="font-label-mono text-xs tracking-widest uppercase font-bold">Drinks</span>
+              </button>
+              <button class="flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-white/5 hover:text-on-surface border-l-2 border-transparent hover:border-white/20 transition-all group w-full text-left">
+                <span class="material-symbols-outlined">restaurant</span>
+                <span class="font-label-mono text-xs tracking-widest uppercase">Food</span>
+              </button>
+              <button class="flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-white/5 hover:text-on-surface border-l-2 border-transparent hover:border-white/20 transition-all group w-full text-left">
+                <span class="material-symbols-outlined">bolt</span>
+                <span class="font-label-mono text-xs tracking-widest uppercase">Enhancements</span>
+              </button>
+              <button class="flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-white/5 hover:text-on-surface border-l-2 border-transparent hover:border-white/20 transition-all group mt-4 w-full text-left">
+                <span class="material-symbols-outlined">star</span>
+                <span class="font-label-mono text-xs tracking-widest uppercase text-secondary">Specials</span>
+              </button>
+            </nav>
+          </div>
+          
+          <!-- Status Widget -->
+          <div class="glass-card rounded-lg p-4">
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-label-mono text-xs text-on-surface-variant">SYSTEM STATUS</span>
+              <span class="font-label-mono text-xs text-primary-fixed animate-flicker font-bold">ONLINE</span>
+            </div>
+            <div class="data-stream w-full h-px bg-primary-fixed/50"></div>
+            <div class="mt-2 text-[10px] text-on-tertiary-container font-mono opacity-50">
+              LATENCY: 12ms | NODE: CX-88
+            </div>
+          </div>
+        </aside>
+        
+        <!-- Right Content: Item Grid -->
+        <div class="flex-grow flex flex-col gap-6 relative">
+          <!-- Filters & Search Header -->
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-4 glass-card p-4 rounded-lg">
+            <h2 class="font-headline-lg-mobile md:font-headline-lg text-lg md:text-2xl text-white m-0">Drinks Selection</h2>
+            <div class="relative w-full sm:w-64">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+              <input class="w-full bg-surface-container/50 border-b-2 border-outline-variant focus:border-primary-fixed text-on-surface pl-10 pr-4 py-2 font-label-mono text-xs focus:outline-none focus:ring-0 transition-colors bg-transparent placeholder-on-surface-variant/50" placeholder="QUERY DATABASE..." type="text"/>
+            </div>
+          </div>
+          
+          <!-- Items Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Item Card 1 -->
+            <article class="glass-card rounded-xl overflow-hidden group flex flex-col h-full border border-outline-variant/30 hover:border-secondary/50 relative">
+              <div class="absolute top-2 right-2 bg-secondary/20 text-secondary border border-secondary px-2 py-1 rounded text-[10px] font-mono z-20 font-bold backdrop-blur-sm">
+                POPULAR
+              </div>
+              <div class="h-40 w-full relative overflow-hidden bg-surface-container-lowest">
+                <div class="scanlines absolute inset-0 z-10"></div>
+                <img class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500 group-hover:scale-105 transform" alt="A glowing, neon-blue cocktail served in a sleek, angular cyberpunk glass." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaVLIcA4PgWPImUFraFewiqQdpEeGPgh0uDxUuo2JD9Fb1MUY4Brhys1DLZhP9iAl3A0bBrJZKKdPl3JeUZAmNqkgFLezL57kfqwgqXJIOEl88kd9s5KDv-xE8Gh98UE2XbZ8xmCqkkTqz7ApRLKSrhQiHwlKOAsDwJ5C2dp3GB091LAy8bQ0dHDVjqw0622A1VyVpyjIxDnaSxjBBQKXcvCVrEePhT3qDcdQ-r3JzzQJJd408XZNhlqYhg6LHhB3cQXHfXjmJmOs"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#131313] to-transparent z-10"></div>
+              </div>
+              <div class="p-5 flex flex-col flex-grow">
+                <div class="flex justify-between items-start mb-2 gap-2">
+                  <h3 class="font-body-md font-bold text-white group-hover:text-primary-fixed transition-colors">Quantum Nectar</h3>
+                  <span class="font-label-mono text-xs text-secondary shrink-0">CR 12.50</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mb-4 flex-grow line-clamp-2 text-opacity-80">
+                  Electrified citrus infusion with bioluminescent botanical extracts and a pure oxygen finish.
+                </p>
+                <div class="flex items-center justify-between mt-auto pt-4 border-t border-outline-variant/30">
+                  <div class="flex items-center gap-1 text-xs text-on-surface-variant/60 font-mono">
+                    <span class="material-symbols-outlined text-[14px]">local_bar</span>
+                    ALC: 0%
+                  </div>
+                  <button class="bg-secondary/10 hover:bg-secondary/20 text-secondary border border-secondary/50 hover:border-secondary px-3 py-1.5 rounded font-label-mono text-[10px] uppercase tracking-widest transition-all flex items-center gap-1 btn-kinetic secondary-theme" onclick="executeTermCommand('menu')">
+                    <span class="material-symbols-outlined text-[14px]">add</span>
+                    ADD
+                  </button>
+                </div>
+              </div>
+            </article>
+            
+            <!-- Item Card 2 -->
+            <article class="glass-card rounded-xl overflow-hidden group flex flex-col h-full border border-outline-variant/30 hover:border-primary-fixed/50 relative">
+              <div class="h-40 w-full relative overflow-hidden bg-surface-container-lowest">
+                <div class="scanlines absolute inset-0 z-10"></div>
+                <img class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500 group-hover:scale-105 transform" alt="A steaming cup of intense, pitch-black coffee in a matte hexagonal mug." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9cA_iA00-uVpvzzLPIOm1drP77eX3VtHYYax-ECfrxpwLLEBg14Dq0YEMq1zXgnpgLzijVow2a3TcTGQ3ABjjC8HlRTW-_EuyoEWqjrbP44vG4UPn-LRzjwMjlKwo1iHo9nBIYL06IWO59K6s-8YVAGPTWoPov9Fb4TFJOjozhtALYQbTSVkwIl0FiiEWhCD9Zb03TY-m4p_O6SqIkUBWatZU3Jn1jNfHWx8w33YrtzxPBSbzjgCm0CTUPKijGSLrD13Nu2f0Qpo"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#131313] to-transparent z-10"></div>
+              </div>
+              <div class="p-5 flex flex-col flex-grow">
+                <div class="flex justify-between items-start mb-2 gap-2">
+                  <h3 class="font-body-md font-bold text-white group-hover:text-primary-fixed transition-colors">Neural Espresso</h3>
+                  <span class="font-label-mono text-xs text-primary-fixed shrink-0">CR 8.00</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mb-4 flex-grow line-clamp-2 text-opacity-80">
+                  Triple-shot void-bean extraction. Guaranteed to elevate synaptic response times.
+                </p>
+                <div class="flex items-center justify-between mt-auto pt-4 border-t border-outline-variant/30">
+                  <div class="flex items-center gap-1 text-xs text-on-surface-variant/60 font-mono">
+                    <span class="material-symbols-outlined text-[14px]">coffee</span>
+                    CAF: HIGH
+                  </div>
+                  <button class="bg-primary-fixed/10 hover:bg-primary-fixed/20 text-primary-fixed border border-primary-fixed/50 hover:border-primary-fixed px-3 py-1.5 rounded font-label-mono text-[10px] uppercase tracking-widest transition-all flex items-center gap-1 btn-kinetic" onclick="executeTermCommand('menu')">
+                    <span class="material-symbols-outlined text-[14px]">add</span>
+                    ADD
+                  </button>
+                </div>
+              </div>
+            </article>
+            
+            <!-- Item Card 3 -->
+            <article class="glass-card rounded-xl overflow-hidden group flex flex-col h-full border border-outline-variant/30 hover:border-secondary/50 relative opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-300">
+              <div class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none group-hover:opacity-0 transition-opacity">
+                <span class="bg-black/85 text-error px-3 py-1 font-label-mono text-xs border border-error uppercase tracking-widest shadow-[0_0_15px_rgba(255,180,171,0.3)]">OUT OF STOCK</span>
+              </div>
+              <div class="h-40 w-full relative overflow-hidden bg-surface-container-lowest">
+                <div class="scanlines absolute inset-0 z-10"></div>
+                <div class="w-full h-full bg-surface-container flex items-center justify-center">
+                  <span class="material-symbols-outlined text-4xl text-outline-variant">local_cafe</span>
+                </div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#131313] to-transparent z-10"></div>
+              </div>
+              <div class="p-5 flex flex-col flex-grow">
+                <div class="flex justify-between items-start mb-2 gap-2">
+                  <h3 class="font-body-md font-bold text-white transition-colors line-through decoration-error">Synapse Cooler</h3>
+                  <span class="font-label-mono text-xs text-on-surface-variant shrink-0">CR 10.00</span>
+                </div>
+                <p class="text-xs text-on-surface-variant mb-4 flex-grow line-clamp-2 text-opacity-80">
+                  A refreshing blend of synthetic mint and sub-zero distilled water.
+                </p>
+                <div class="flex items-center justify-between mt-auto pt-4 border-t border-outline-variant/30">
+                  <button class="w-full bg-surface-container text-on-surface-variant border border-outline-variant px-3 py-1.5 rounded font-label-mono text-[10px] uppercase tracking-widest cursor-not-allowed" disabled>
+                    UNAVAILABLE
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Hacking Terminal Section (Keep the cool interactive terminal) -->
+    <section id="terminal-section" class="py-24 px-margin-mobile md:px-margin-desktop max-w-[1440px] mx-auto w-full relative bg-transparent">
+      <div class="section-header-wrap">
+        <h2 class="section-title glow-text-magenta" data-text="NETRUNNER_TERMINAL">NETRUNNER_TERMINAL</h2>
+        <div class="grid-line-glow-magenta"></div>
+      </div>
+
+      <div class="terminal-container glass-panel-dark">
+        <div class="terminal-header">
+          <div class="terminal-dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="terminal-title">RIFT_OS v0.9.8-BETA // NODE_SECURE</span>
+        </div>
+        <div class="terminal-body">
+          <div id="terminal-history" class="terminal-history">
+            <p class="term-green">>>> Connecting to RIFT_SYS secure server...</p>
+            <p class="term-green">>>> Connection established. Protocol: SSH-256</p>
+            <p class="term-cyan">Type <span class="term-highlight">help</span> for a list of available systems or <span class="term-highlight">hack</span> to run a decryption sequence and unlock a discount key.</p>
+          </div>
+          <div class="terminal-input-line">
+            <span class="term-prompt">netrunner@rift.sys:~#</span>
+            <input type="text" id="terminal-input" autocomplete="off">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reservation Section (Keep the reservation ledger form) -->
+    <section id="reserve-section" class="py-24 px-margin-mobile md:px-margin-desktop max-w-[1440px] mx-auto w-full relative bg-transparent">
+      <div class="section-header-wrap">
+        <h2 class="section-title glow-text-yellow" data-text="DECK_RESERVATIONS">DECK_RESERVATIONS</h2>
+        <div class="grid-line-glow-yellow"></div>
+      </div>
+
+      <div class="reservation-form-container glass-panel">
+        <div class="form-badge">RESERVATION CONSOLE // AUTHENTICATION REQUIRED</div>
+        
+        <form id="booking-form" class="cyber-form">
+          <div class="form-grid">
+            
+            <div class="form-group">
+              <label for="alias-input">NETRUNNER ALIAS</label>
+              <input type="text" id="alias-input" placeholder="e.g. ZeroCool_99" required>
+              <span class="input-helper">Use your local grid identifier.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="uplink-select">NEURAL LINK INTERFACE</label>
+              <select id="uplink-select">
+                <option value="none">None (Standard Display / AirGapped)</option>
+                <option value="fiber">Optical Fiber Subdermal Jack</option>
+                <option value="quantum">Quantum Entangled Consciousness Link</option>
+                <option value="legacy">Legacy BNC Coaxial (Retrofit)</option>
+              </select>
+              <span class="input-helper">Specifies hardware configuration.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="deck-select">PREFERRED SECTOR NODE</label>
+              <select id="deck-select">
+                <option value="counter">Sector A // Neon Bar Counter</option>
+                <option value="pod">Sector B // Private Acoustic Pod</option>
+                <option value="terminal">Sector C // Heavy-Duty Netrunner Deck</option>
+                <option value="lounge">Sector D // Retro-Futuristic Lounge Couch</option>
+              </select>
+              <span class="input-helper">Physical and digital space selection.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="duration-select">UPLINK WINDOW DURATION</label>
+              <select id="duration-select">
+                <option value="1">1 Hour (₡10)</option>
+                <option value="2">2 Hours (₡18)</option>
+                <option value="4">4 Hours (₡32 - Save 20%)</option>
+                <option value="all-night">Overnight Uplink (₡60)</option>
+              </select>
+              <span class="input-helper">Time block on the local node.</span>
+            </div>
+
+          </div>
+
+          <button type="submit" class="submit-btn glow-btn-yellow">
+            <span class="btn-glow-yellow"></span>
+            <span class="btn-text">TRANSMIT RESERVATION REQUEST</span>
+          </button>
+        </form>
+
+        <div id="reservation-success" class="form-success-overlay hidden">
+          <div class="success-content">
+            <div class="checkmark-glowing">✓</div>
+            <h3>TRANSMISSION COMPLETED</h3>
+            <p>Your reservation request has been hashed and written to the local subnet blockchain. Sector is locked for your alias.</p>
+            <div class="success-details">
+              <strong>ALIAS:</strong> <span id="success-alias"></span><br>
+              <strong>NODE:</strong> <span id="success-node"></span><br>
+              <strong>DURATION:</strong> <span id="success-duration"></span>
+            </div>
+            <button id="success-reset-btn" class="reset-form-btn">DISCONNECT CONSOLE</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="cyber-footer">
+      <div class="footer-container">
+        <div class="footer-col branding">
+          <h3 class="glow-text-cyan">NEON RIFT</h3>
+          <p>Establishing digital safehavens in physical spaces since 2092.</p>
+        </div>
+        <div class="footer-col coordinates">
+          <h4>SUBNET COORDINATES</h4>
+          <p>IP: 192.168.88.254</p>
+          <p>Port: 8080 // SSL Enabled</p>
+          <p>Lat: 35.6762° N // Long: 139.6503° E</p>
+        </div>
+        <div class="footer-col systems">
+          <h4>SYSTEM STATS</h4>
+          <p>Active Netrunners: 412</p>
+          <p>Bandwidth Used: 4.8 PB</p>
+          <p>Grid Integrity: 99.42%</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2092 Neon Rift Cafe Systems. All rights reserved. Data encryption active.</p>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- JavaScript logic -->
+  <script src="main.js"></script>
+</body>
+</html>
